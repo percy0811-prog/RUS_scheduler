@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0D12">
+<title>RUS · Расписание</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0D12; --panel:#10151C; --line:#1E2631; --line2:#2B3542;
+  --bone:#E8E3D8; --ash:#8B94A1; --dim:#5C6673;
+  --brass:#C9A45C; --brass-dim:#7A6539; --blood:#B8574D;
+  --font:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--ink);color-scheme:dark}
+body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px 56px}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:10px;padding:18px 0 0}
+.mark{font-weight:700;letter-spacing:.32em;font-size:15px;margin-right:auto}
+.mark i{font-style:normal;color:var(--brass)}
+.sel{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid var(--line2);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ash);max-width:150px}
+.sel option{background:var(--panel);color:var(--bone)}
+
+/* hero clock */
+.hero{padding:44px 0 30px;border-bottom:1px solid var(--line)}
+.clock{display:flex;align-items:baseline;gap:12px}
+.clock b{font-size:clamp(64px,21vw,104px);font-weight:600;line-height:.95;letter-spacing:-.035em}
+.clock span{font-size:clamp(22px,7vw,34px);color:var(--dim);font-weight:500}
+.zone{margin-top:14px;color:var(--ash);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.zone em{font-style:normal;color:var(--brass)}
+.next{margin-top:22px;font-size:17px}
+.next small{display:block;color:var(--ash);font-size:13px;margin-bottom:2px}
+.notice{margin:16px 0 0;padding:12px 14px;border:1px solid var(--brass-dim);border-radius:10px;color:var(--brass);font-weight:600;background:rgba(201,164,92,.07)}
+
+/* sections */
+.sec{padding:28px 0 6px;border-bottom:1px solid var(--line)}
+.sec:last-of-type{border-bottom:0}
+.sec>h2{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--ash);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sec>h2 span{font-weight:400;color:var(--dim)}
+.empty{color:var(--dim);margin:0 0 22px;font-size:15px}
+
+/* rows */
+.row{display:grid;grid-template-columns:88px 1fr;gap:6px 14px;padding:13px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:2px}
+.row time{font-weight:600;font-size:17px;color:var(--brass)}
+.row.carry time{color:var(--dim);font-size:14px;font-weight:500;padding-top:2px}
+.row.tbd time{color:var(--dim)}
+.row strong{display:block;font-weight:600;font-size:16px}
+.row small{display:block;color:var(--ash);font-size:13px;margin-top:2px}
+.row.past strong,.row.past time{color:var(--dim)}
+.h{color:var(--blood)} .s{color:var(--brass)}
+
+/* now */
+.live{padding:14px 0;border-top:1px solid var(--line)}
+.live:first-child{border-top:0;padding-top:2px}
+.live .t{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.live strong{font-weight:600;font-size:17px}
+.live .left{color:var(--brass);font-weight:600;white-space:nowrap;font-size:15px}
+.live small{display:block;color:var(--ash);font-size:13px;margin-top:2px}
+.track{height:2px;background:var(--line);margin-top:10px;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--brass)}
+
+/* week */
+.weeknav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.weeknav b{margin-right:auto;font-weight:600;font-size:15px}
+.ghost{background:transparent;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ash)}
+.ghost:disabled{opacity:.35;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.days button{background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 0 9px;text-align:center;color:var(--ash)}
+.days button small{display:block;font-size:11px}
+.days button b{display:block;font-size:18px;font-weight:600;color:var(--bone);margin-top:1px}
+.days button.today b{color:var(--brass)}
+.days button[aria-pressed=true]{border-color:var(--line2);background:var(--panel)}
+.daytitle{margin:0 0 6px;font-size:19px;font-weight:600}
+
+/* survival */
+.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px;margin-bottom:16px}
+.slot{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ash)}
+.slot:nth-child(-n+2){border-top:0}
+.slot time{color:var(--dim);min-width:46px}
+.slot.on{color:var(--bone)} .slot.on time{color:var(--brass);font-weight:600}
+.legend{color:var(--dim);font-size:12.5px;margin:0 0 20px}
+
+/* details */
+details.sec>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--ash);display:flex;justify-content:space-between;gap:12px;padding-bottom:22px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:'+';color:var(--dim);font-weight:400;font-size:18px;line-height:1}
+details.sec[open]>summary::after{content:'–'}
+details.sec[open]>summary{padding-bottom:14px}
+.prep h3{margin:0 0 4px;font-size:18px;font-weight:600}
+.prep p{margin:0 0 14px;color:var(--ash);font-size:13px}
+.prep h4{margin:18px 0 6px;font-size:13px;color:var(--brass);font-weight:600}
+.prep ul{margin:0 0 20px;padding:0;list-style:none}
+.prep li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.prep li:first-child{border-top:0}
+.prep li small{display:block;color:var(--dim);font-size:12.5px}
+
+/* footer */
+.foot{padding:30px 0 0;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.solid{background:var(--bone);color:var(--ink);border:0;border-radius:999px;padding:12px 22px;font-weight:600;font-size:15px}
+.solid small{font-weight:400;opacity:.6;margin-left:6px}
+.fine{color:var(--dim);font-size:12.5px;margin:0}
+.switch{background:transparent;border:0;padding:0;color:var(--ash);font-size:13px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+
+/* poster view */
+.pv .bar{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.pv h1{font-size:26px;font-weight:600;margin:26px 0 20px;letter-spacing:-.01em}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:13px;color:var(--ash)}
+.input{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:11px 12px;font-size:16px;color:var(--bone);width:100%;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:end}
+.sq{height:46px;border-radius:10px;border:1px solid var(--line2);background:transparent;font-size:18px;color:var(--ash)}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--bone);margin:0 0 12px}
+.check input{width:18px;height:18px;accent-color:var(--brass)}
+.block{border-top:1px solid var(--line);padding:22px 0 8px;margin-top:10px}
+.block>h2{font-size:13px;font-weight:600;color:var(--ash);margin:0 0 14px}
+.preview{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.sum{width:100%;min-height:170px;resize:vertical;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:12px;color:var(--bone);font:inherit;font-size:14px;line-height:1.5}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.chip button{background:transparent;border:0;color:var(--blood);font-size:13px}
+@media (prefers-reduced-motion:no-preference){.track i{transition:width 1s linear}}
+</style>
+</head>
+<body>
+
+<div id="nojs" class="wrap"><p class="notice" style="margin-top:20px">Страница открыта как файл, поэтому расписание не загружается. Откройте её по ссылке в браузере (Safari или Chrome).<br><br>This page was opened as a file preview, so the schedule cannot load. Open it as a link in a browser.</p></div>
+<div id="alarm" class="wrap">
+  <div class="bar">
+    <div class="mark">RUS<i>.</i></div>
+    <select id="zone" class="sel" aria-label="Часовой пояс"></select>
+    <select id="lang" class="sel" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option><option value="ko">한국어</option></select>
+  </div>
+
+  <header class="hero">
+    <div class="clock"><b id="hm">--:--</b><span id="ss">--</span></div>
+    <div class="zone"><em id="zoneName"></em><span id="today"></span><span id="cycle"></span></div>
+    <div class="next"><small id="nextIn"></small><span id="nextWhat"></span></div>
+    <div id="notice" class="notice" role="status" hidden></div>
+  </header>
+
+  <section class="sec"><h2><b data-t="지금 진행 중"></b></h2><div id="now"></div></section>
+  <section class="sec"><h2><b data-t="오늘 남은 일정"></b><span id="todayShort"></span></h2><div id="rest"></div></section>
+
+  <section class="sec">
+    <h2><b data-t="길드 일정"></b><span id="weekCycle"></span></h2>
+    <div class="weeknav"><b id="weekRange"></b><button id="wPrev" class="ghost" type="button" aria-label="‹">‹</button><button id="wNow" class="ghost" type="button" data-t="이번 주"></button><button id="wNext" class="ghost" type="button" aria-label="›">›</button></div>
+    <div id="days" class="days"></div>
+    <h3 id="dayTitle" class="daytitle"></h3>
+    <div id="dayList"></div>
+  </section>
+
+  <section class="sec">
+    <h2><b data-t="서바이벌 배틀"></b><span id="survDay"></span></h2>
+    <div id="slots" class="slots"></div>
+    <p class="legend"><span class="s">★</span> <span data-t="길드 결투 테마와 겹침"></span> &nbsp; <span class="h">●</span> <span data-t="체력 소모 이벤트"></span></p>
+  </section>
+
+  <details class="sec" id="prepBox"><summary><b data-t="길드 결투 준비"></b></summary><div class="prep">
+    <h3 id="prepTitle"></h3><p id="prepDates"></p>
+    <h4 id="spendTitle"></h4><ul id="spend"></ul>
+    <h4 data-t="다음 점수 날까지 모아둘 것"></h4><ul id="save"></ul>
+  </div></details>
+
+  <section class="sec" id="pendingSec"><h2><b data-t="확정되지 않은 일정"></b></h2><div id="pending"></div></section>
+
+  <footer class="foot">
+    <button id="openPoster" class="solid" type="button"><span data-t="포스터 만들기"></span><small data-t="간부용"></small></button>
+    <button id="alertToggle" class="switch" type="button"></button>
+    <p class="fine" data-t="10분 전 화면 알림은 이 페이지를 열어 둔 동안에만 떠요."></p>
+  </footer>
+</div>
+
+<div id="poster" class="wrap pv" hidden>
+  <div class="bar"><div class="mark">RUS<i>.</i></div><button id="back" class="ghost" type="button" data-t="← 알리미로"></button></div>
+  <h1 data-t="포스터 만들기"></h1>
+
+  <div class="grid3">
+    <button id="pPrev" class="sq" type="button" aria-label="‹">‹</button>
+    <label class="field" style="margin:0"><span data-t="날짜"></span><input id="pDate" class="input" type="date"></label>
+    <button id="pNext" class="sq" type="button" aria-label="›">›</button>
+  </div>
+  <div style="height:14px"></div>
+  <label class="field"><span data-t="포스터 언어"></span><select id="pLang" class="input"><option value="ru">Русский</option><option value="en">English</option><option value="ko">한국어</option></select></label>
+  <label class="check"><input type="checkbox" id="pSurv"><span data-t="서바이벌 시간표 포함"></span></label>
+  <label class="check"><input type="checkbox" id="pTbd"><span data-t="미확정 일정 포함"></span></label>
+
+  <div class="block"><h2 data-t="미리 보기"></h2>
+    <img id="pImg" class="preview" alt="">
+    <div class="acts"><button id="pSave" class="solid" type="button" data-t="이미지 저장"></button></div>
+    <p class="fine" data-t="길게 눌러 저장할 수도 있어요."></p>
+  </div>
+
+  <div class="block"><h2 data-t="공지용 요약"></h2>
+    <textarea id="pSum" class="sum" readonly></textarea>
+    <div class="acts"><button id="pCopy" class="ghost" type="button" data-t="복사"></button></div>
+  </div>
+
+  <div class="block"><h2 data-t="치즈 함정"></h2>
+    <label class="field"><span data-t="시작 날짜"></span><input id="cStart" class="input" type="date"></label>
+    <div class="grid2">
+      <label class="field"><span data-t="1차 시간"></span><input id="cOne" class="input" type="time"></label>
+      <label class="field"><span data-t="2차 시간"></span><input id="cTwo" class="input" type="time"></label>
+    </div>
+    <p class="fine" data-t="시작 날짜를 넣으면 이틀마다 자동으로 표시돼요. 비워 두면 일정에 넣지 않아요."></p>
+    <p class="fine" style="margin-top:6px" data-t="이 설정은 이 기기에만 저장돼요."></p>
+  </div>
+
+  <div class="block"><h2 data-t="일정 추가"></h2>
+    <div class="grid2">
+      <label class="field"><span data-t="이벤트 이름"></span><input id="mName" class="input" maxlength="38"></label>
+      <label class="field"><span data-t="시간"></span><input id="mTime" class="input" type="time"></label>
+    </div>
+    <button id="mAdd" class="ghost" type="button" data-t="추가"></button>
+    <div id="mList" style="margin-top:14px"></div>
+  </div>
+  <p class="fine" style="margin-top:26px" data-t="시간은 모스크바 시간(UTC+3)입니다."></p>
+</div>
+
+<script>document.getElementById('nojs').remove();</script>
+<script>
+/* =====================================================================
+   RUS guild schedule — settings. Server events are stored in Korea time
+   (the confirmed source data) and shown in Moscow time.
+   ===================================================================== */
+const CFG={
+  GUILD:'RUS',
+  WAGON_MSK:'16:00',              // guild wagon departure, Moscow time
+  CHEESE_MSK:['10:00','21:00'],   // cheese trap, Moscow time
+  CHEESE_START:'',                // first cheese day (Moscow date, YYYY-MM-DD). Empty = not scheduled yet.
+  AB_BASE:'2026-10-26',           // Monday of an A week
+  CURSE_BASE:'2026-11-28',        // Saturday without Server War (every 4 weeks)
+  HOME_ZONE:'Europe/Moscow'
+};
+const TRANSLATIONS={"ru":{"♥ 체력 소모 이벤트 · 체력 점수와 겹치는 일정":"♥ Событие на выносливость · совпадает с очками за выносливость","추가 공략글 모음 항목 신설 중...":"Сборник гайдов — раздел в разработке...","포스터 만들기 (간부용)":"Создать постер (для офицеров)","CATS 실시간 일정 알리미":"Расписание CATS","언어":"Язык","시간대":"Часовой пояс","이번 주":"Эта неделя","다음 주":"Следующая неделя","선택한 주":"Выбранная неделя","길드 일정":"Расписание гильдии","지금":"Сейчас","지금 진행 중":"Сейчас идут","오늘 남은 일정":"Позже сегодня","내일 일정":"Завтра","길드 결투 준비":"Подготовка к дуэли","서바이벌":"Выживание","서바이벌 배틀":"Битва за выживание","한국시간 오늘 자정까지 시작하는 확정 일정입니다.":"Подтверждённые события до местной полуночи.","길드 결투는 한국시간 오전 11시(게임 서버 00:00)에 바뀝니다.":"Дуэль сменяется в 00:00 сервера (11:00 в Сеуле).","★ 길드 결투 테마와 겹치는 일정 · 각 4시간":"★ Совпадает с темой дуэли · по 4 часа","여러 날 점수가 되는 아이템은 필요한 만큼만 쓰고, 남은 물량은 다음 점수 날에 쓸 수 있어요.":"Оставшиеся предметы можно сохранить до следующего дня начисления очков.","시간은 기기의 시계를 한국시간으로 변환합니다. 화면 알림은 이 페이지를 열어둔 동안 시작 10분 전에 표시됩니다.":"Время указано в выбранном поясе. Напоминания за 10 минут видны, пока страница открыта.","화면 알림 켜짐":"Напоминания вкл.","화면 알림 꺼짐":"Напоминания выкл.","선택":"Выбрано","현재 서버일":"Текущий день сервера","요일 미리보기":"Просмотр дня","서버 요일":"День сервера","서버 날짜":"Дата сервера","이날 점수 올리는 방법":"Как набрать очки","월요일 준비":"Подготовка к понедельнику","다음 점수 날까지 모아둘 것":"Что отложить","이날 사용 후 남은 분량":"Отложите остаток","사용 가능":"Использовать с","결투 휴식일":"Перерыв в дуэли","길드 결투 없음":"Дуэли нет","길드 결투":"Дуэль гильдий","길드전":"Война гильдий","채집 / 까마귀 강화":"Сбор / Усиление ворона","채집 · 까마귀 강화":"Сбор и усиление ворона","건설 / 임무":"Строительство / Задания","건설 · UR 비밀 작전과 마차":"Строительство · операции и повозки UR","연구":"Исследования","연구 · 까마귀 상자":"Исследования и сундуки ворона","영웅 강화":"Усиление героев","병력 훈련":"Обучение войск","병사 훈련 · 건설과 연구":"Обучение войск · стройка и исследования","전투":"Бой","셀리아의 사냥 여행":"Охота Селии","황금 도둑":"Золотой вор","길드마차":"Повозка гильдии","치즈 함정 1차":"Сырная ловушка 1","치즈 함정 2차":"Сырная ловушка 2","장비 강화":"Усиление снаряжения","길드 급습전":"Рейд гильдии","왕성전":"Битва за королевский замок","서버전":"Война серверов (KvK)","비약 쟁탈전 B팀 전투":"Битва за эликсир — команда B","비약 쟁탈전 A팀 전투":"Битва за эликсир — команда A","비약 쟁탈전 — 신청 마감":"Битва за эликсир — конец регистрации","비약 쟁탈전 — 참가 신청":"Битва за эликсир — регистрация","비약 쟁탈전 — 상대 확인":"Битва за эликсир — проверка соперника","지혜 퀴즈":"Викторина мудрости","수정 골짜기":"Кристальная долина","방랑하는 새도우":"Странствующая тень","지옥의 간호사":"Адская медсестра","협곡 정복 — 신청":"Захват каньона — регистрация","협곡 정복 — 진행":"Захват каньона","좀비 3종 출현":"Появляются три вида зомби","영지 건설":"Строительство базы","병사 훈련":"Обучение войск","기술 연구":"Исследование технологий","까마귀 강화":"Усиление ворона","미정":"Не определено","출발":"Отправление","종료":"Окончание","종료 시각 미확인":"Время окончания неизвестно","정확한 시각 미확인":"Точное время неизвестно","이어짐":"Продолжается","전날부터 진행":"Продолжается со вчера","이전 날짜부터 진행":"Продолжается с более ранней даты","다음 날":"На следующий день","다음 일정":"Следующее событие","10분 이내":"В течение 10 мин","등록된 길드 일정이 없어요.":"Нет событий гильдии.","등록된 내일 일정이 없어요.":"На завтра событий нет.","진행 중인 확정 일정이 없어요.":"Нет активных подтверждённых событий.","오늘 시작할 일정은 모두 지났어요.":"Сегодня больше ничего не начнётся.","다음 확정 일정이 없어요.":"Следующее событие не подтверждено.","신청 마감":"Конец регистрации","체력 소모":"Потратить выносливость","팔콘 타워 임무 완료":"Завершить задания Башни Сокола","항독소 소모":"Потратить антитоксин","다이아몬드 패키지 구매":"Купить наборы с алмазами","다이아몬드가 포함된 패키지 구매":"Купить наборы, содержащие алмазы","식량·목재·약재 수집":"Собрать еду, древесину и травы","까마귀 열매·정수 소모":"Потратить ягоды и эссенцию ворона","룬 보물상자 열기(UR 룬 조각 획득)":"Открыть сундуки рун ради фрагментов UR","건설 완성 및 건물 전투력 증가":"Завершить стройку и повысить мощь зданий","건설 가속 사용(1분당 점수)":"Ускорить стройку (очки за минуту)","UR 비밀 작전 수행":"Выполнить секретные операции UR","UR 마차 파견":"Отправить повозки UR","연구 완성 및 기술 전투력 증가":"Завершить исследования и повысить мощь технологий","연구 가속 사용(1분당 점수)":"Ускорить исследования (очки за минуту)","까마귀 장착 보물상자 열기(레벨 1~7)":"Открыть сундуки снаряжения ворона (ур. 1–7)","영웅 모집":"Нанять героев","UR·SSR·SR 영웅 조각 소모":"Потратить осколки героев UR, SSR и SR","스킬 배지 소모":"Потратить знаки навыков","병사 훈련 및 전투력 증가":"Обучить войска и повысить мощь","건설 가속 사용 및 건물 전투력 증가":"Ускорить стройку и повысить мощь зданий","연구 가속 사용 및 기술 전투력 증가":"Ускорить исследования и повысить мощь технологий","훈련 가속 사용":"Использовать ускорители обучения","건설·연구·훈련 가속 사용 및 완성":"Ускорить и завершить стройку, исследования и обучение","치료 가속 사용 및 치료 완료":"Ускорить и завершить лечение","병사 처치 및 전사(레벨별)":"Уничтожить и потерять войска (по уровню)","다음 날을 위해 팔콘 타워 임무를 모아두기":"Сохранить задания Башни Сокола на завтра","팔콘 타워 임무":"Задания Башни Сокола","까마귀 장착 보물상자 (레벨 1~7)":"Сундуки снаряжения ворона (ур. 1–7)","까마귀 열매·정수, 룬 보물상자":"Ягоды и эссенция ворона, сундуки рун","영웅 모집권·조각·스킬 배지":"Билеты найма, осколки героев, знаки навыков","건설 가속":"Ускорители стройки","연구 가속":"Ускорители исследований","훈련 가속":"Ускорители обучения","치료 가속":"Ускорители лечения","항독소":"Антитоксин","UR 비밀 작전·UR 마차":"Секретные операции и повозки UR","길드 일정 요일":"Дни расписания","길드 결투 요일":"Дни дуэли","길드 일정 주차 이동":"Выбор недели","바로가기":"Быстрые ссылки","CATS 길드 고양이 일러스트":"Коты гильдии CATS"},"en":{"♥ 체력 소모 이벤트 · 체력 점수와 겹치는 일정":"♥ Stamina event · overlaps with stamina scoring","추가 공략글 모음 항목 신설 중...":"More strategy guides — section coming soon...","포스터 만들기 (간부용)":"Make poster (officers)","CATS 실시간 일정 알리미":"CATS Live Schedule","언어":"Language","시간대":"Time zone","이번 주":"This week","다음 주":"Next week","선택한 주":"Selected week","길드 일정":"Guild schedule","지금":"Now","지금 진행 중":"Happening now","오늘 남은 일정":"Later today","내일 일정":"Tomorrow","길드 결투 준비":"Guild Duel prep","서바이벌":"Survival","서바이벌 배틀":"Survival Battle","한국시간 오늘 자정까지 시작하는 확정 일정입니다.":"Confirmed events starting before local midnight.","길드 결투는 한국시간 오전 11시(게임 서버 00:00)에 바뀝니다.":"Guild Duels reset at 00:00 server time (11:00 in Seoul).","★ 길드 결투 테마와 겹치는 일정 · 각 4시간":"★ Matches the duel theme · 4 hours per slot","여러 날 점수가 되는 아이템은 필요한 만큼만 쓰고, 남은 물량은 다음 점수 날에 쓸 수 있어요.":"Save surplus items for their next scoring day.","시간은 기기의 시계를 한국시간으로 변환합니다. 화면 알림은 이 페이지를 열어둔 동안 시작 10분 전에 표시됩니다.":"Times use your selected time zone. On-screen reminders appear 10 minutes before an event while this page is open.","화면 알림 켜짐":"Reminders on","화면 알림 꺼짐":"Reminders off","선택":"Selected","현재 서버일":"Current server day","요일 미리보기":"Day preview","서버 요일":"Server weekday","서버 날짜":"Server date","이날 점수 올리는 방법":"How to earn points","월요일 준비":"Prepare for Monday","다음 점수 날까지 모아둘 것":"Save for later","이날 사용 후 남은 분량":"Save any surplus","사용 가능":"Use from","결투 휴식일":"Duel rest day","길드 결투 없음":"No Guild Duel","길드 결투":"Guild Duel","길드전":"Guild War","채집 / 까마귀 강화":"Gathering / Raven upgrades","채집 · 까마귀 강화":"Gathering and Raven upgrades","건설 / 임무":"Construction / Missions","건설 · UR 비밀 작전과 마차":"Construction · UR Ops and Wagon","연구":"Research","연구 · 까마귀 상자":"Research and Raven chests","영웅 강화":"Hero upgrades","병력 훈련":"Troop training","병사 훈련 · 건설과 연구":"Troop training · Construction and Research","전투":"Combat","셀리아의 사냥 여행":"Celia’s Hunting Trip","황금 도둑":"Golden Thief","길드마차":"Guild Wagon","치즈 함정 1차":"Cheese Trap 1","치즈 함정 2차":"Cheese Trap 2","장비 강화":"Equipment upgrades","길드 급습전":"Guild Raid","왕성전":"King’s Castle Battle","서버전":"Server War (KvK)","비약 쟁탈전 B팀 전투":"Elixir Race — Team B","비약 쟁탈전 A팀 전투":"Elixir Race — Team A","비약 쟁탈전 — 신청 마감":"Elixir Race — Sign-up deadline","비약 쟁탈전 — 참가 신청":"Elixir Race — Sign-up","비약 쟁탈전 — 상대 확인":"Elixir Race — Check opponent","지혜 퀴즈":"Wisdom Quiz","수정 골짜기":"Crystal Valley","방랑하는 새도우":"Wandering Shadow","지옥의 간호사":"Infernal Nurse","협곡 정복 — 신청":"Canyon Conquest — Sign-up","협곡 정복 — 진행":"Canyon Conquest","좀비 3종 출현":"Three zombie types appear","영지 건설":"Base construction","병사 훈련":"Troop training","기술 연구":"Tech research","까마귀 강화":"Raven upgrades","미정":"TBD","출발":"Departure","종료":"Ends","종료 시각 미확인":"End time unknown","정확한 시각 미확인":"Exact time unconfirmed","이어짐":"Continues","전날부터 진행":"Continues from yesterday","이전 날짜부터 진행":"Continues from an earlier date","다음 날":"Next day","다음 일정":"Next event","10분 이내":"Within 10 min","등록된 길드 일정이 없어요.":"No guild events listed.","등록된 내일 일정이 없어요.":"No events listed for tomorrow.","진행 중인 확정 일정이 없어요.":"No confirmed events in progress.","오늘 시작할 일정은 모두 지났어요.":"No more starts today.","다음 확정 일정이 없어요.":"No upcoming confirmed event.","신청 마감":"Sign-up closes","체력 소모":"Spend stamina","팔콘 타워 임무 완료":"Complete Falcon Tower missions","항독소 소모":"Spend antitoxin","다이아몬드 패키지 구매":"Buy diamond packs","다이아몬드가 포함된 패키지 구매":"Buy packs containing diamonds","식량·목재·약재 수집":"Gather food, wood and herbs","까마귀 열매·정수 소모":"Spend Raven berries and essence","룬 보물상자 열기(UR 룬 조각 획득)":"Open rune chests for UR rune fragments","건설 완성 및 건물 전투력 증가":"Finish construction and increase building power","건설 가속 사용(1분당 점수)":"Use construction speedups (points per minute)","UR 비밀 작전 수행":"Complete UR Secret Ops","UR 마차 파견":"Dispatch UR wagons","연구 완성 및 기술 전투력 증가":"Finish research and increase tech power","연구 가속 사용(1분당 점수)":"Use research speedups (points per minute)","까마귀 장착 보물상자 열기(레벨 1~7)":"Open Raven gear chests (levels 1–7)","영웅 모집":"Recruit heroes","UR·SSR·SR 영웅 조각 소모":"Spend UR, SSR and SR hero shards","스킬 배지 소모":"Spend skill badges","병사 훈련 및 전투력 증가":"Train troops and raise power","건설 가속 사용 및 건물 전투력 증가":"Use construction speedups and raise building power","연구 가속 사용 및 기술 전투력 증가":"Use research speedups and raise tech power","훈련 가속 사용":"Use training speedups","건설·연구·훈련 가속 사용 및 완성":"Speed up and finish construction, research and training","치료 가속 사용 및 치료 완료":"Use healing speedups and finish healing","병사 처치 및 전사(레벨별)":"Defeat and lose troops (by level)","다음 날을 위해 팔콘 타워 임무를 모아두기":"Save Falcon Tower missions for the next day","팔콘 타워 임무":"Falcon Tower missions","까마귀 장착 보물상자 (레벨 1~7)":"Raven gear chests (levels 1–7)","까마귀 열매·정수, 룬 보물상자":"Raven berries and essence, rune chests","영웅 모집권·조각·스킬 배지":"Recruitment tickets, hero shards, skill badges","건설 가속":"Construction speedups","연구 가속":"Research speedups","훈련 가속":"Training speedups","치료 가속":"Healing speedups","항독소":"Antitoxin","UR 비밀 작전·UR 마차":"UR Secret Ops and Wagons","길드 일정 요일":"Guild schedule days","길드 결투 요일":"Guild Duel days","길드 일정 주차 이동":"Browse weeks","바로가기":"Quick links","CATS 길드 고양이 일러스트":"CATS guild cat illustration"}};
+const EXTRA={
+ 'RUS 일정 알리미':['RUS · Расписание','RUS · Schedule'],
+ '모스크바 시간':['Московское время','Moscow time'],
+ '다음 일정':['Далее','Up next'],
+ '미리 보기':['Предпросмотр','Preview'],
+ '확정되지 않은 일정':['Не подтверждено','Unconfirmed'],
+ '치즈 함정':['Сырная ловушка','Cheese Trap'],
+ '시작 날짜 미정':['дата начала уточняется','start date to be confirmed'],
+ '이틀에 한 번':['раз в два дня','every other day'],
+ '종일':['весь день','all day'],
+ 'A주':['Неделя A','Week A'],'B주':['Неделя B','Week B'],
+ '저주의 근원 1라운드':['Источник проклятия — раунд 1','Source of the Curse — Round 1'],
+ '저주의 근원 2라운드':['Источник проклятия — раунд 2','Source of the Curse — Round 2'],
+ '포스터 만들기':['Создать постер','Make a poster'],
+ '간부용':['для офицеров','officers'],
+ '← 알리미로':['← К расписанию','← Back to schedule'],
+ '날짜':['Дата','Date'],
+ '포스터 언어':['Язык постера','Poster language'],
+ '서바이벌 시간표 포함':['Добавить «Битву за выживание»','Include Survival Battle'],
+ '미확정 일정 포함':['Добавить неподтверждённое','Include unconfirmed items'],
+ '시작 날짜':['Дата начала','Start date'],
+ '1차 시간':['Время 1 (МСК)','Time 1 (MSK)'],'2차 시간':['Время 2 (МСК)','Time 2 (MSK)'],
+ '시작 날짜를 넣으면 이틀마다 자동으로 표시돼요. 비워 두면 일정에 넣지 않아요.':['Укажите дату начала — ловушка появится в расписании через день. Пока поле пустое, в расписание она не попадает.','Set the start date and the trap appears every other day. While empty, it stays out of the schedule.'],
+ '이 설정은 이 기기에만 저장돼요.':['Настройка сохраняется только на этом устройстве.','This setting is saved on this device only.'],
+ '일정 추가':['Добавить событие','Add an event'],
+ '이벤트 이름':['Название','Name'],
+ '시간':['Время (МСК)','Time (MSK)'],
+ '추가':['Добавить','Add'],'삭제':['Удалить','Remove'],
+ '이미지 저장':['Сохранить PNG','Save PNG'],
+ '길게 눌러 저장할 수도 있어요.':['Или удерживайте изображение, чтобы сохранить его.','Or press and hold the image to save it.'],
+ '공지용 요약':['Текст для объявления','Text for the announcement'],
+ '복사':['Скопировать','Copy'],'복사됨':['Скопировано','Copied'],
+ '시간은 모스크바 시간(UTC+3)입니다.':['Всё время — московское (UTC+3).','All times are Moscow time (UTC+3).'],
+ '10분 전 화면 알림은 이 페이지를 열어 둔 동안에만 떠요.':['Напоминание за 10 минут появляется, пока страница открыта.','The 10-minute reminder shows only while this page is open.'],
+ '길드 결투 테마와 겹침':['совпадает с темой дуэли','matches the duel theme'],
+ '체력 소모 이벤트':['событие на выносливость','stamina event'],
+ '직접 추가':['добавлено вручную','added manually'],
+ '일정':['Расписание','Schedule']
+};
+for(const [k,[ru,en]] of Object.entries(EXTRA)){TRANSLATIONS.ru[k]=ru;TRANSLATIONS.en[k]=en}
+const LOCALE={ru:'ru-RU',en:'en-GB',ko:'ko-KR'};
+const T=(key,lang)=>lang==='ko'?key:(TRANSLATIONS[lang]?.[key]??key);
+
+/* ---------- engine: absolute timestamps ---------- */
+const H=3600000,MIN=60000,DAY=86400000,KST=9,MSK=3;
+const DUELS=['채집 / 까마귀 강화','건설 / 임무','연구','영웅 강화','병력 훈련','전투'];
+const SURVIVAL=[
+ ['영지 건설','병사 훈련','기술 연구','까마귀 강화','영웅 강화','영지 건설'],
+ ['영웅 강화','영지 건설','병사 훈련','기술 연구','까마귀 강화','영웅 강화'],
+ ['영지 건설','병사 훈련','기술 연구','까마귀 강화','영웅 강화','영지 건설'],
+ ['병사 훈련','기술 연구','까마귀 강화','영웅 강화','영지 건설','병사 훈련'],
+ ['기술 연구','까마귀 강화','영웅 강화','영지 건설','병사 훈련','기술 연구'],
+ ['까마귀 강화','영웅 강화','영지 건설','병사 훈련','기술 연구','까마귀 강화'],
+ ['영웅 강화','영지 건설','병사 훈련','기술 연구','까마귀 강화','영웅 강화']
+];
+const MATCHES={1:['까마귀 강화'],2:['영지 건설'],3:['기술 연구'],4:['영웅 강화'],5:['병사 훈련'],6:['영지 건설','병사 훈련','기술 연구'],0:[]};
+const isDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&!Number.isNaN(Date.parse(d+'T00:00:00Z'));
+const isClock=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'');
+const dms=d=>Date.parse(d+'T00:00:00Z');
+const iso=ms=>new Date(ms).toISOString().slice(0,10);
+const addDays=(d,n)=>iso(dms(d)+n*DAY);
+const diffDays=(a,b)=>Math.round((dms(a)-dms(b))/DAY);
+const dow=d=>(new Date(dms(d)).getUTCDay()+6)%7;            // Mon 0 … Sun 6
+const weekStart=d=>addDays(d,-dow(d));
+const ab=d=>((Math.floor(diffDays(weekStart(d),CFG.AB_BASE)/7)%2)+2)%2===0?'A':'B';
+const ts=(d,hm,off)=>Date.parse(`${d}T${hm}:00Z`)-off*H;    // wall clock in a fixed offset → ms
+const isCurse=d=>((diffDays(d,CFG.CURSE_BASE)%28)+28)%28===0;
+const resetOf=d=>ts(d,'11:00',KST);                          // server day start (00:00 server = 11:00 KST = 05:00 MSK)
+const serverDay=ms=>iso(ms+KST*H-11*H);
+
+function staminaOverlap(s,e){
+  if(e==null)e=s+MIN;
+  const base=weekStart(iso(s+KST*H));
+  for(const off of [-7,0,7]){
+    const ws=addDays(base,off);
+    const wins=ab(ws)==='A'
+      ?[[resetOf(ws),resetOf(addDays(ws,1))],[resetOf(addDays(ws,2)),resetOf(addDays(ws,5))]]
+      :[[ts(addDays(ws,2),'13:00',KST),resetOf(addDays(ws,5))]];
+    if(wins.some(([a,b])=>s<b&&e>a))return true;
+  }
+  return false;
+}
+function rulesFor(d,cfg,out){
+  const w=dow(d),week=ab(d);
+  const add=(name,kind,s,e,x={})=>{
+    const ev={name,kind,s,e:e??null,point:!!x.point,star:!!x.star,manual:!!x.manual};
+    ev.heart=['lady','nurse','gold'].includes(kind)||(((kind==='survival'&&name==='까마귀 강화')||(kind==='duel'&&w===0))&&staminaOverlap(s,e));
+    out.push(ev);
+  };
+  const k=(hm,dur)=>{const s=ts(d,hm,KST);return [s,dur==null?null:s+dur]};
+  // guild-specific, Moscow time
+  add('길드마차','wagon',ts(d,CFG.WAGON_MSK,MSK),null,{point:true});
+  if(isDate(cfg.cheeseStart)&&diffDays(d,cfg.cheeseStart)>=0&&diffDays(d,cfg.cheeseStart)%2===0){
+    const times=[cfg.cheeseOne,cfg.cheeseTwo].filter(isClock);
+    times.forEach((t,i)=>{const s=ts(d,t,MSK);add(times.length>1?`치즈 함정 ${i+1}차`:'치즈 함정','cheese',s,s+30*MIN)});
+  }
+  for(const m of (cfg.manual?.[d]||[]))if(m&&m.name&&isClock(m.time))add(String(m.name).slice(0,38),'custom',ts(d,m.time,MSK),null,{point:true,manual:true});
+  // server-wide, stored in Korea time
+  if(w<=5)add(`길드 결투 — ${DUELS[w]}`,'duel',...k('11:00',24*H));
+  if(w===4){add('왕성전','castle',...k('23:00',8*H));add('비약 쟁탈전 A팀 전투','potion',...k('20:00',30*MIN));}
+  if(w===5){
+    if(isCurse(d)){add('저주의 근원 1라운드','curse',...k('11:10',30*MIN));add('저주의 근원 2라운드','curse',...k('23:30',30*MIN));}
+    else add('서버전','kvk',...k('23:00',4*H));
+    add('장비 강화','equipment',...k('11:00',48*H));
+    add('길드 급습전','raid',ts(d,'11:05',KST),resetOf(addDays(d,1)));
+    add('비약 쟁탈전 B팀 전투','potion',...k('10:00',30*MIN));
+  }
+  if(w===6){
+    add('지혜 퀴즈','quiz',...k('11:00',24*H));
+    add('수정 골짜기','crystal',...k('13:00',30*MIN));add('수정 골짜기','crystal',...k('20:00',30*MIN));
+    if(week==='B')add('방랑하는 새도우','shadow',...k('11:00',24*H));
+  }
+  if(w===0){
+    add('수정 골짜기','crystal',...k('05:00',30*MIN));add('수정 골짜기','crystal',...k('10:00',30*MIN));
+    if(week==='A'){add('셀리아의 사냥 여행','lady',...k('11:00',null));add('협곡 정복 — 진행','canyon',...k('11:00',5*DAY));}
+  }
+  if(w===2){
+    add('비약 쟁탈전 — 신청 마감','potionDeadline',...k('21:00',null),{point:true});
+    if(week==='A')add('지옥의 간호사','nurse',...k('11:00',3*DAY));
+    if(week==='B')add('황금 도둑','gold',ts(d,'13:00',KST),resetOf(addDays(d,3)));
+  }
+  const gameDay=(w+1)%7,names=SURVIVAL[gameDay];
+  for(let i=0;i<6;i++){const s=resetOf(d)+i*4*H;add(names[i],'survival',s,s+4*H,{star:MATCHES[gameDay].includes(names[i])});}
+}
+function eventsBetween(from,to,cfg){
+  const out=[];
+  for(let d=addDays(iso(from),-7),end=addDays(iso(to),1);d<=end;d=addDays(d,1))rulesFor(d,cfg,out);
+  const seen=new Set();
+  return out.filter(e=>{
+    const hit=e.e==null?(e.s>=from&&e.s<to):(e.s<to&&e.e>from);
+    const key=`${e.kind}|${e.name}|${e.s}`;
+    if(!hit||seen.has(key))return false;seen.add(key);return true;
+  }).sort((a,b)=>Math.max(a.s,from)-Math.max(b.s,from)||a.s-b.s||a.name.localeCompare(b.name,'ko'));
+}
+// items known only by server day (no confirmed clock time)
+function dayNotes(sd){
+  const w=dow(sd),week=ab(sd),n=[];
+  if(week==='A'&&w===0)n.push({name:'협곡 정복 — 신청'});
+  if(week==='A'&&w===6)n.push({name:'좀비 3종 출현'});
+  if(w===0||w===1)n.push({name:'비약 쟁탈전 — 참가 신청',deadline:ts(addDays(weekStart(sd),2),'21:00',KST)});
+  if(w===3)n.push({name:'비약 쟁탈전 — 상대 확인'});
+  return n;
+}
+
+/* ---------- time zone helpers ---------- */
+const fmtCache=new Map();
+function fmt(locale,opt){const key=locale+JSON.stringify(opt);if(!fmtCache.has(key))fmtCache.set(key,new Intl.DateTimeFormat(locale,{calendar:'gregory',...opt}));return fmtCache.get(key)}
+const zDate=(ms,zone)=>fmt('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
+const zTime=(ms,zone)=>fmt('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
+function zOffset(ms,zone){const p=Object.fromEntries(fmt('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(ms).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-Math.floor(ms/1000)*1000}
+function dayStart(d,zone){let g=dms(d);g=dms(d)-zOffset(g,zone);return dms(d)-zOffset(g,zone)}
+const dayBounds=(d,zone)=>[dayStart(d,zone),dayStart(addDays(d,1),zone)];
+function agenda(d,zone,cfg){
+  const [a,b]=dayBounds(d,zone),all=eventsBetween(a,b,cfg);
+  const sd=[-1,0,1].map(n=>addDays(d,n)).find(x=>zDate(resetOf(x),zone)===d)||d;
+  return {a,b,date:d,serverDate:sd,timed:all.filter(e=>e.kind!=='survival'),survival:all.filter(e=>e.kind==='survival'),notes:dayNotes(sd)};
+}
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,f){try{const v=JSON.parse(localStorage.getItem(k));return v??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ZONES={'Europe/Moscow':'Москва (МСК)','Europe/Kaliningrad':'Калининград','Europe/Samara':'Самара','Asia/Yekaterinburg':'Екатеринбург','Asia/Omsk':'Омск','Asia/Novosibirsk':'Новосибирск','Asia/Irkutsk':'Иркутск','Asia/Vladivostok':'Владивосток','Europe/Kyiv':'Київ','Europe/Minsk':'Минск','Asia/Almaty':'Алматы','Asia/Seoul':'Seoul (KST)'};
+let ui=store.get('rus-live',{});
+let lang=LOCALE[ui.lang]?ui.lang:'ru';
+let zone=ZONES[ui.zone]?ui.zone:CFG.HOME_ZONE;
+let alerts=ui.alerts!==false;
+let ps=Object.assign({lang:'ru',surv:false,tbd:false,cheeseStart:'',cheeseOne:CFG.CHEESE_MSK[0],cheeseTwo:CFG.CHEESE_MSK[1],manual:{}},store.get('rus-poster',{}));
+const cfgNow=()=>({cheeseStart:isDate(ps.cheeseStart)?ps.cheeseStart:CFG.CHEESE_START,cheeseOne:ps.cheeseOne,cheeseTwo:ps.cheeseTwo,manual:ps.manual});
+const tr=k=>T(k,lang);
+
+/* ---------- labels ---------- */
+function evName(e,L){
+  const n=e.name;
+  if(e.manual)return n;
+  if(e.kind==='duel')return `${T('길드 결투',L)} — ${T(n.slice(8),L)}`;
+  if(e.kind==='survival')return T(n,L);
+  return T(n,L);
+}
+const marks=e=>(e.star?'★ ':'')+(e.heart?'● ':'');
+const dShort=(d,L)=>fmt(LOCALE[L],{timeZone:'UTC',day:'numeric',month:'numeric',weekday:'short'}).format(dms(d));
+const dFull=(d,L)=>fmt(LOCALE[L],{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(dms(d));
+const until=(t,L)=>L==='ru'?`до ${t}`:L==='en'?`until ${t}`:`~${t}`;
+function dur(ms,L){
+  const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,d=Math.floor(h/24);
+  const u={ru:['д','ч','мин','с'],en:['d','h','m','s'],ko:['일','시간','분','초']}[L],sp=L==='ru'?' ':'';
+  if(d)return `${d}${sp}${u[0]} ${h%24}${sp}${u[1]}`;
+  if(h)return `${h}${sp}${u[1]} ${m}${sp}${u[2]}`;
+  if(m)return `${m}${sp}${u[2]} ${s%60}${sp}${u[3]}`;
+  return `${s}${sp}${u[3]}`;
+}
+const inLabel=(ms,L)=>L==='ru'?`через ${dur(ms,L)}`:L==='en'?`in ${dur(ms,L)}`:`${dur(ms,L)} 후`;
+const leftLabel=(ms,L)=>L==='ru'?`ещё ${dur(ms,L)}`:L==='en'?`${dur(ms,L)} left`:`${dur(ms,L)} 남음`;
+// note under an event: when it ends / what the time means
+function evNote(e,d,Z,L){
+  if(e.kind==='wagon')return T('출발',L);
+  if(e.kind==='potionDeadline')return T('신청 마감',L);
+  if(e.manual)return T('직접 추가',L);
+  if(e.e==null)return T('종료 시각 미확인',L);
+  if(e.s<dayStart(d,Z)&&zDate(e.e-1,Z)===d)return T(zDate(e.s,Z)===addDays(d,-1)?'전날부터 진행':'이전 날짜부터 진행',L);
+  const ed=zDate(e.e-1,Z),t=zTime(e.e,Z);
+  return ed===d&&zDate(e.s,Z)===d?until(t,L):until(`${dShort(zDate(e.e,Z),L)} ${t}`,L);
+}
+function evTime(e,ag,Z,L){
+  if(e.s>=ag.a)return zTime(e.s,Z);
+  return e.e<=ag.b?until(zTime(e.e,Z),L):T('종일',L);
+}
+
+/* ---------- alarm view ---------- */
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+function nameNode(e){
+  const st=el('strong');
+  if(e.star)st.append(el('span','s','★ '));
+  if(e.heart)st.append(el('span','h','● '));
+  st.append(evName(e,lang));return st;
+}
+function rowNode(e,ag,now){
+  const r=el('article','row'+(e.s<ag.a?' carry':'')+(now!=null&&(e.e??e.s)<=now?' past':''));
+  const body=el('div');body.append(nameNode(e),el('small','',evNote(e,ag.date,zone,lang)));
+  r.append(el('time','',evTime(e,ag,zone,lang)),body);return r;
+}
+function noteNode(n){
+  const r=el('article','row tbd'),body=el('div');
+  const sub=n.deadline?`${tr('신청 마감')} · ${dShort(zDate(n.deadline,zone),lang)} ${zTime(n.deadline,zone)}`:tr('정확한 시각 미확인');
+  body.append(el('strong','',tr(n.name)),el('small','',sub));
+  r.append(el('time','','—'),body);return r;
+}
+function fill(node,items,emptyKey){node.replaceChildren(...items);if(!items.length)node.append(el('p','empty',tr(emptyKey)))}
+
+let frame=null,weekOf=null,picked=null;
+function paintStatic(){
+  document.documentElement.lang=LOCALE[lang].slice(0,2);
+  document.title=tr('RUS 일정 알리미');
+  for(const n of document.querySelectorAll('#alarm [data-t]'))n.textContent=tr(n.dataset.t);
+  $('lang').value=lang;$('zone').value=zone;
+  $('alertToggle').textContent=tr(alerts?'화면 알림 켜짐':'화면 알림 꺼짐');
+}
+function paintWeek(){
+  const today=frame.date,cur=weekStart(today),start=weekOf??cur,sel=picked??(start===cur?today:start);
+  $('weekRange').textContent=`${dShort(start,lang)} – ${dShort(addDays(start,6),lang)}`;
+  $('wNow').disabled=start===cur;
+  const cyc=ab(sel);
+  $('weekCycle').textContent=`${tr(cyc+'주')} · ${tr(cyc==='A'?'셀리아의 사냥 여행':'황금 도둑')}`;
+  $('days').replaceChildren(...Array.from({length:7},(_,i)=>{
+    const d=addDays(start,i),b=el('button',d===today?'today':'');
+    b.type='button';b.setAttribute('aria-pressed',String(d===sel));b.setAttribute('aria-label',dFull(d,lang));
+    b.append(el('small','',fmt(LOCALE[lang],{timeZone:'UTC',weekday:'short'}).format(dms(d))),el('b','',String(+d.slice(8))));
+    b.onclick=()=>{picked=d;paintWeek()};return b;
+  }));
+  const ag=agenda(sel,zone,cfgNow());
+  $('dayTitle').textContent=dFull(sel,lang);
+  fill($('dayList'),[...ag.timed.map(e=>rowNode(e,ag,sel===today?Date.now():null)),...ag.notes.map(noteNode)],'등록된 길드 일정이 없어요.');
+  paintPrep(ag.serverDate);
+}
+const PREP_TITLES=['채집 · 까마귀 강화','건설 · UR 비밀 작전과 마차','연구 · 까마귀 상자','영웅 강화','병사 훈련 · 건설과 연구','길드전','결투 휴식일'];
+const SCORING=[
+ ['체력 소모','팔콘 타워 임무 완료','항독소 소모','다이아몬드 패키지 구매','식량·목재·약재 수집','까마귀 열매·정수 소모','룬 보물상자 열기(UR 룬 조각 획득)'],
+ ['건설 완성 및 건물 전투력 증가','건설 가속 사용(1분당 점수)','UR 비밀 작전 수행','UR 마차 파견','다이아몬드가 포함된 패키지 구매'],
+ ['연구 완성 및 기술 전투력 증가','연구 가속 사용(1분당 점수)','팔콘 타워 임무 완료','까마귀 장착 보물상자 열기(레벨 1~7)','다이아몬드가 포함된 패키지 구매'],
+ ['항독소 소모','다이아몬드가 포함된 패키지 구매','영웅 모집','UR·SSR·SR 영웅 조각 소모','스킬 배지 소모'],
+ ['병사 훈련 및 전투력 증가','건설 가속 사용 및 건물 전투력 증가','연구 가속 사용 및 기술 전투력 증가','훈련 가속 사용','팔콘 타워 임무 완료'],
+ ['건설·연구·훈련 가속 사용 및 완성','치료 가속 사용 및 치료 완료','다이아몬드가 포함된 패키지 구매','UR 비밀 작전 수행','UR 마차 파견','병사 처치 및 전사(레벨별)'],
+ ['다음 날을 위해 팔콘 타워 임무를 모아두기']
+];
+const SUPPLIES=[['팔콘 타워 임무',[0,2,4]],['까마귀 장착 보물상자 (레벨 1~7)',[2]],['까마귀 열매·정수, 룬 보물상자',[0]],['영웅 모집권·조각·스킬 배지',[3]],['건설 가속',[1,4,5]],['연구 가속',[2,4,5]],['훈련 가속',[4,5]],['치료 가속',[5]],['항독소',[0,3]],['UR 비밀 작전·UR 마차',[1,5]]];
+const stamp=ms=>`${dShort(zDate(ms,zone),lang)} ${zTime(ms,zone)}`;
+function paintPrep(sd){
+  const w=dow(sd);
+  $('prepTitle').textContent=tr(PREP_TITLES[w]);
+  $('prepDates').textContent=`${stamp(resetOf(sd))} – ${stamp(resetOf(addDays(sd,1)))}`;
+  $('spendTitle').textContent=tr(w===6?'월요일 준비':'이날 점수 올리는 방법');
+  $('spend').replaceChildren(...SCORING[w].map(x=>el('li','',tr(x))));
+  const rs=SUPPLIES.map(([item,days])=>({item,next:addDays(sd,Math.min(...days.map(x=>(x-w+6)%7+1))),also:days.includes(w)})).sort((a,b)=>a.also-b.also||a.next.localeCompare(b.next));
+  $('save').replaceChildren(...rs.map(r=>{const li=el('li','',tr(r.item));const when=stamp(resetOf(r.next));li.append(el('small','',`${r.also?tr('이날 사용 후 남은 분량')+' · ':''}${lang==='ko'?when+'부터':tr('사용 가능')+' '+when}`));return li}));
+}
+function paintSurvival(now){
+  const sd=serverDay(now),a=resetOf(sd),slots=eventsBetween(a,a+DAY,cfgNow()).filter(e=>e.kind==='survival'&&e.s>=a);
+  const n=(dow(sd)+1)%7+1;
+  $('survDay').textContent=lang==='ru'?`день ${n}`:lang==='en'?`day ${n}`:`${n}일차`;
+  $('slots').replaceChildren(...slots.map(e=>{const s=el('div','slot');s.dataset.s=e.s;s.dataset.e=e.e;const nm=el('span');if(e.star)nm.append(el('span','s','★ '));if(e.heart)nm.append(el('span','h','● '));nm.append(tr(e.name));s.append(el('time','',zTime(e.s,zone)),nm);return s}));
+}
+function paintPending(){
+  const c=cfgNow(),items=[];
+  if(!isDate(c.cheeseStart)){
+    const r=el('article','row tbd'),body=el('div');
+    body.append(el('strong','',tr('치즈 함정')),el('small','',`${CFG.CHEESE_MSK.join(' / ')} ${lang==='ru'?'МСК':'MSK'} · ${tr('이틀에 한 번')} · ${tr('시작 날짜 미정')}`));
+    r.append(el('time','','—'),body);items.push(r);
+  }
+  $('pendingSec').hidden=!items.length;$('pending').replaceChildren(...items);
+}
+function tick(force){
+  const now=Date.now(),date=zDate(now,zone),sd=serverDay(now);
+  if(force||!frame||frame.date!==date||frame.sd!==sd){
+    frame={date,sd,ag:agenda(date,zone,cfgNow()),tm:agenda(addDays(date,1),zone,cfgNow()),key:''};
+    $('today').textContent=dFull(date,lang);$('todayShort').textContent=dShort(date,lang);
+    $('cycle').textContent=tr(ab(sd)+'주');
+    $('zoneName').textContent=zone===CFG.HOME_ZONE?tr('모스크바 시간'):ZONES[zone];
+    paintWeek();paintSurvival(now);paintPending();
+  }
+  const t=fmt('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
+  $('hm').textContent=t.slice(0,5);$('ss').textContent=t.slice(6);
+  const live=frame.ag.timed.filter(e=>e.e!=null&&e.s<=now&&now<e.e),later=frame.ag.timed.filter(e=>e.s>now);
+  const key=live.map(e=>e.name+e.s).join()+'|'+later.map(e=>e.name+e.s).join();
+  if(key!==frame.key){
+    frame.key=key;
+    fill($('now'),live.map(e=>{const c=el('article','live'),top=el('div','t'),left=el('span','left');left.dataset.e=e.e;left.dataset.s=e.s;top.append(nameNode(e),left);const tk=el('div','track');tk.append(el('i'));c.append(top,el('small','',evNote(e,frame.date,zone,lang)),tk);return c}),'진행 중인 확정 일정이 없어요.');
+    fill($('rest'),later.map(e=>rowNode(e,frame.ag,null)),'오늘 시작할 일정은 모두 지났어요.');
+  }
+  for(const n of $('now').querySelectorAll('.left')){const e=+n.dataset.e,s=+n.dataset.s;n.textContent=leftLabel(e-now,lang);n.closest('.live').querySelector('.track i').style.width=Math.min(100,(now-s)/(e-s)*100).toFixed(2)+'%'}
+  const pool=later.length?later:frame.tm.timed.filter(e=>e.s>now),nx=pool[0];
+  if(nx){
+    const same=pool.filter(e=>e.s===nx.s),day=zDate(nx.s,zone)===date?'':dShort(zDate(nx.s,zone),lang)+' ';
+    $('nextIn').textContent=`${tr('다음 일정')} · ${inLabel(nx.s-now,lang)}`;
+    $('nextWhat').textContent=`${day}${zTime(nx.s,zone)}  ${same.map(e=>marks(e)+evName(e,lang)).join(' · ')}`;
+    const soon=alerts&&nx.s-now<=10*MIN,txt=soon?`${tr('10분 이내')} · ${zTime(nx.s,zone)} ${same.map(e=>evName(e,lang)).join(' · ')}`:'';
+    $('notice').hidden=!soon;if($('notice').textContent!==txt)$('notice').textContent=txt;
+  }else{$('nextIn').textContent='';$('nextWhat').textContent=tr('다음 확정 일정이 없어요.');$('notice').hidden=true}
+  for(const s of $('slots').children)s.classList.toggle('on',+s.dataset.s<=now&&now<+s.dataset.e);
+}
+function saveUi(){store.set('rus-live',{lang,zone,alerts})}
+for(const [z,label] of Object.entries(ZONES)){const o=el('option','',label);o.value=z;$('zone').append(o)}
+$('lang').onchange=()=>{lang=$('lang').value;saveUi();paintStatic();tick(true)};
+$('zone').onchange=()=>{zone=$('zone').value;picked=null;weekOf=null;saveUi();paintStatic();tick(true)};
+$('alertToggle').onclick=()=>{alerts=!alerts;saveUi();paintStatic();tick()};
+$('wPrev').onclick=()=>{weekOf=addDays(weekOf??weekStart(frame.date),-7);picked=null;paintWeek()};
+$('wNext').onclick=()=>{weekOf=addDays(weekOf??weekStart(frame.date),7);picked=null;paintWeek()};
+$('wNow').onclick=()=>{weekOf=null;picked=null;paintWeek()};
+
+/* ---------- poster (always Moscow time) ---------- */
+const PZ=CFG.HOME_ZONE,C={ink:'#0A0D12',line:'#1E2631',bone:'#E8E3D8',ash:'#8B94A1',dim:'#5C6673',brass:'#C9A45C',blood:'#B8574D'};
+const FONT="Onest, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+let pDate=null;
+function posterModel(){
+  const L=ps.lang,ag=agenda(pDate,PZ,cfgNow());
+  const rows=ag.timed.map(e=>({time:evTime(e,ag,PZ,L),carry:e.s<ag.a,star:e.star,heart:e.heart,name:evName(e,L),note:evNote(e,pDate,PZ,L)}));
+  const tbd=[];
+  if(ps.tbd){
+    for(const n of ag.notes)tbd.push({name:T(n.name,L),note:n.deadline?`${T('신청 마감',L)} · ${dShort(zDate(n.deadline,PZ),L)} ${zTime(n.deadline,PZ)}`:T('정확한 시각 미확인',L)});
+    if(!isDate(cfgNow().cheeseStart))tbd.push({name:T('치즈 함정',L),note:`${CFG.CHEESE_MSK.join(' / ')} · ${T('시작 날짜 미정',L)}`});
+  }
+  const surv=ps.surv?eventsBetween(ag.a,ag.b,cfgNow()).filter(e=>e.kind==='survival'&&e.s>=ag.a).map(e=>({time:zTime(e.s,PZ),name:T(e.name,L),star:e.star,heart:e.heart})):[];
+  return {L,ag,rows,tbd,surv,cycle:ab(ag.serverDate)};
+}
+function wrap(ctx,text,max){
+  const words=String(text).split(' '),lines=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width<=max||!cur)cur=t;else{lines.push(cur);cur=w}}
+  if(cur)lines.push(cur);return lines;
+}
+function drawPoster(){
+  const m=posterModel(),L=m.L,W=1080,P=84,TX=P+232,cv=document.createElement('canvas');
+  const f=(w,s)=>`${w} ${s}px ${FONT}`;
+  const pass=draw=>{
+    const ctx=cv.getContext('2d');let y=0;
+    const text=(str,x,yy,font,color,align='left')=>{ctx.font=font;if(draw){ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(str,x,yy)}return ctx.measureText(str).width};
+    const rule=yy=>{if(draw){ctx.fillStyle=C.line;ctx.fillRect(P,yy,W-P*2,2)}};
+    if(draw){ctx.fillStyle=C.ink;ctx.fillRect(0,0,cv.width,cv.height)}
+    // header
+    y=118;
+    if(draw){ctx.font=f(700,30);try{ctx.letterSpacing='10px'}catch{}}
+    const mw=text(CFG.GUILD,P,y,f(700,30),C.bone);text('.',P+mw+2,y,f(700,30),C.brass);
+    if(draw){try{ctx.letterSpacing='0px'}catch{}}
+    text(L==='ru'?'МСК · UTC+3':'MSK · UTC+3',W-P,y,f(500,26),C.ash,'right');
+    // date
+    const dt=new Date(dms(pDate)),day=String(dt.getUTCDate());
+    y+=232;const dw=text(day,P-6,y,f(600,236),C.bone);
+    const month=fmt(LOCALE[L],{timeZone:'UTC',day:'numeric',month:'long'}).formatToParts(dt).find(p=>p.type==='month').value;
+    const wk=fmt(LOCALE[L],{timeZone:'UTC',weekday:'long'}).format(dt);
+    text(month,P+dw+30,y-104,f(600,54),C.bone);
+    text(wk,P+dw+30,y-38,f(400,40),C.ash);
+    y+=64;text(`${T(m.cycle+'주',L)} · ${T(m.cycle==='A'?'셀리아의 사냥 여행':'황금 도둑',L)}`,P,y,f(500,28),C.brass);
+    y+=44;rule(y);
+    // rows
+    const maxw=W-P-TX;
+    for(const r of m.rows){
+      y+=64;
+      text(r.time,P,y,r.carry?f(500,30):f(600,42),r.carry?C.dim:C.brass);
+      ctx.font=f(600,38);
+      const mk=(r.star?'★ ':'')+(r.heart?'● ':''),mwid=mk?ctx.measureText(mk).width:0;
+      const lines=wrap(ctx,r.name,maxw-mwid);
+      lines.forEach((ln,i)=>{
+        if(i)y+=48;
+        if(!i&&mk){let x=TX;if(r.star)x+=text('★ ',x,y,f(600,38),C.brass);if(r.heart)text('● ',x,y,f(600,38),C.blood)}
+        text(ln,TX+(i?0:mwid),y,f(600,38),C.bone);
+      });
+      y+=40;text(r.note,TX,y,f(400,26),C.ash);
+      y+=34;rule(y);
+    }
+    if(!m.rows.length){y+=70;text(T('등록된 길드 일정이 없어요.',L),P,y,f(400,30),C.dim);y+=40;rule(y)}
+    if(m.tbd.length){
+      y+=66;text(T('확정되지 않은 일정',L),P,y,f(600,26),C.ash);y+=10;
+      for(const r of m.tbd){
+        y+=52;text('—',P,y,f(500,32),C.dim);
+        ctx.font=f(500,32);const lines=wrap(ctx,r.name,maxw);
+        lines.forEach((ln,i)=>{if(i)y+=42;text(ln,TX,y,f(500,32),C.bone)});
+        y+=36;text(r.note,TX,y,f(400,24),C.dim);
+      }
+      y+=34;rule(y);
+    }
+    if(m.surv.length){
+      y+=66;text(T('서바이벌 배틀',L),P,y,f(600,26),C.ash);y+=14;
+      for(const r of m.surv){
+        y+=50;text(r.time,P,y,f(600,28),C.brass);
+        let x=TX;if(r.star)x+=text('★ ',x,y,f(400,28),C.brass);if(r.heart)x+=text('● ',x,y,f(400,28),C.blood);
+        text(r.name,x,y,f(400,28),C.bone);
+      }
+      y+=36;rule(y);
+    }
+    // footer
+    y=Math.max(y+70,1350-84);
+    text(T('시간은 모스크바 시간(UTC+3)입니다.',L),P,y,f(400,24),C.dim);
+    return y+84;
+  };
+  cv.width=W;cv.height=10;const h=pass(false);
+  cv.height=Math.max(1350,Math.ceil(h));pass(true);
+  return cv;
+}
+function summaryText(){
+  const m=posterModel(),L=m.L,lines=[`${CFG.GUILD} · ${dFull(pDate,L)} · ${L==='ru'?'МСК':'MSK'} (UTC+3)`,`${T(m.cycle+'주',L)} · ${T(m.cycle==='A'?'셀리아의 사냥 여행':'황금 도둑',L)}`,''];
+  for(const r of m.rows)lines.push(`${r.time}  ${r.star?'★ ':''}${r.heart?'● ':''}${r.name} (${r.note})`);
+  if(m.tbd.length){lines.push('',T('확정되지 않은 일정',L)+':');for(const r of m.tbd)lines.push(`— ${r.name} (${r.note})`)}
+  if(m.surv.length){lines.push('',T('서바이벌 배틀',L)+':');for(const r of m.surv)lines.push(`${r.time}  ${r.star?'★ ':''}${r.name}`)}
+  return lines.join('\n');
+}
+let lastCanvas=null;
+async function paintPoster(){
+  for(const n of document.querySelectorAll('#poster [data-t]'))n.textContent=tr(n.dataset.t);
+  $('pDate').value=pDate;$('pLang').value=ps.lang;$('pSurv').checked=!!ps.surv;$('pTbd').checked=!!ps.tbd;
+  $('cStart').value=isDate(ps.cheeseStart)?ps.cheeseStart:'';$('cOne').value=ps.cheeseOne||'';$('cTwo').value=ps.cheeseTwo||'';
+  const list=ps.manual[pDate]||[];
+  $('mList').replaceChildren(...list.map((m,i)=>{const c=el('div','chip',`${m.time}  ${m.name}`),b=el('button','',tr('삭제'));b.type='button';b.onclick=()=>{list.splice(i,1);if(!list.length)delete ps.manual[pDate];savePs()};c.append(b);return c}));
+  try{await Promise.all(['400','500','600','700'].map(w=>document.fonts.load(`${w} 40px Onest`,'Расписание 0123')))}catch{}
+  lastCanvas=drawPoster();
+  $('pImg').src=lastCanvas.toDataURL('image/png');$('pImg').alt=`${CFG.GUILD} ${pDate}`;
+  $('pSum').value=summaryText();
+}
+function savePs(){store.set('rus-poster',ps);paintPoster()}
+function show(poster){
+  $('alarm').hidden=poster;$('poster').hidden=!poster;window.scrollTo(0,0);
+  if(poster){pDate=pDate||zDate(Date.now(),PZ);paintPoster()}else tick(true);
+}
+$('openPoster').onclick=()=>show(true);
+$('back').onclick=()=>show(false);
+$('pPrev').onclick=()=>{pDate=addDays(pDate,-1);paintPoster()};
+$('pNext').onclick=()=>{pDate=addDays(pDate,1);paintPoster()};
+$('pDate').onchange=()=>{if(isDate($('pDate').value)){pDate=$('pDate').value;paintPoster()}};
+$('pLang').onchange=()=>{ps.lang=$('pLang').value;savePs()};
+$('pSurv').onchange=()=>{ps.surv=$('pSurv').checked;savePs()};
+$('pTbd').onchange=()=>{ps.tbd=$('pTbd').checked;savePs()};
+$('cStart').onchange=()=>{ps.cheeseStart=$('cStart').value;savePs()};
+$('cOne').onchange=()=>{ps.cheeseOne=$('cOne').value;savePs()};
+$('cTwo').onchange=()=>{ps.cheeseTwo=$('cTwo').value;savePs()};
+$('mAdd').onclick=()=>{
+  const name=$('mName').value.trim(),time=$('mTime').value;
+  if(!name||!isClock(time)){(name?$('mTime'):$('mName')).focus();return}
+  (ps.manual[pDate]=ps.manual[pDate]||[]).push({name,time});$('mName').value='';$('mTime').value='';savePs();
+};
+$('pSave').onclick=()=>{
+  if(!lastCanvas)return;
+  lastCanvas.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${CFG.GUILD}-${pDate}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
+};
+$('pCopy').onclick=async()=>{
+  const t=$('pSum');let ok=false;
+  try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.select();try{ok=document.execCommand('copy')}catch{}}
+  if(ok){$('pCopy').textContent=tr('복사됨');setTimeout(()=>{$('pCopy').textContent=tr('복사')},1600)}
+};
+
+paintStatic();tick(true);setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
+window.RUS={eventsBetween,agenda,ts,ab,isCurse,cfgNow,zTime,zDate};
+</script>
+</body>
+</html>
